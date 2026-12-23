@@ -80,6 +80,8 @@ a{color:var(--plum2)}
 .tsseg input:checked+span{background:var(--btn);color:#fff}
 .tsseg input:focus-visible+span{outline:3px solid var(--m2);outline-offset:-3px}
 @media (min-width:901px){.tspanel{right:44px}}
+#themeBtn{display:none!important}   /* theme lives in the Aa panel */
+.tssub{margin:14px 0 8px;font-weight:700;font-size:.85rem;opacity:.8}
 #themeBtn .ico-moon,#themeBtn .ico-sun{display:contents}
 #themeBtn .ico-sun{display:none}
 :root[data-theme="dark"] #themeBtn .ico-sun{display:contents}
@@ -232,15 +234,22 @@ footer.credit{margin-top:48px;padding-top:16px;border-top:1px solid var(--line);
       <button class="iconbtn" id="fwdBtn" aria-label="Go forward" title="Forward (Alt+→)" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
       <b class="ttl">Psychopharmacology Trainer</b>
       <span class="sp"></span>
-      <button type="button" class="iconbtn" id="textSizeBtn" aria-label="Text size" aria-expanded="false" aria-controls="textSizePanel" title="Text size"><span aria-hidden="true">A<small>A</small></span></button>
+      <button type="button" class="iconbtn" id="textSizeBtn" aria-label="Display: text size and theme" aria-expanded="false" aria-controls="textSizePanel" title="Display"><span aria-hidden="true">A<small>A</small></span></button>
       <button class="iconbtn" id="themeBtn" aria-label="Switch to dark mode" title="Light / dark mode"><span class="ico-moon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 019.5 4 8.5 8.5 0 1020 14.5z"/></svg></span><span class="ico-sun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span></button>
-      <div class="tspanel" id="textSizePanel" role="dialog" aria-label="Text size" hidden>
-        <div class="tstitle">Text size</div>
+      <div class="tspanel" id="textSizePanel" role="dialog" aria-label="Display" hidden>
+        <div class="tstitle">Display</div>
+        <div class="tssub" style="margin-top:0">Text size</div>
         <div class="tsseg" id="textSizeSeg">
           <label><input type="radio" name="textSize" value="90"><span style="font-size:.82rem">Smaller</span></label>
           <label><input type="radio" name="textSize" value="100" checked><span style="font-size:.92rem">Default</span></label>
           <label><input type="radio" name="textSize" value="112.5"><span style="font-size:1.02rem">Larger</span></label>
           <label><input type="radio" name="textSize" value="125"><span style="font-size:1.12rem">Largest</span></label>
+        </div>
+        <div class="tssub">Theme</div>
+        <div class="tsseg" id="panelThemeSeg">
+          <label><input type="radio" name="panelTheme" value="auto"><span>Match device</span></label>
+          <label><input type="radio" name="panelTheme" value="light"><span>Light</span></label>
+          <label><input type="radio" name="panelTheme" value="dark"><span>Dark</span></label>
         </div>
       </div>
     </div>
@@ -308,6 +317,7 @@ const themeNow = () => themePref === 'auto' ? (mq && mq.matches ? 'dark' : 'ligh
 function applyTheme() {
   const t = themeNow(); document.documentElement.setAttribute('data-theme', t);
   const b = $('#themeBtn'); b.setAttribute('aria-label', t === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'); b.title = t === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
+  document.querySelectorAll('input[name="panelTheme"]').forEach(x => { x.checked = x.value === themePref; });
   document.querySelectorAll('#themeSeg button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.t === themePref)));
 }
 function setTheme(p) { themePref = p; try { if (p === 'auto') localStorage.removeItem(TKEY); else localStorage.setItem(TKEY, p); } catch (e) { /* ignore */ } applyTheme(); }
@@ -320,13 +330,13 @@ const TSKEY = 'psychopharm-trainer-textSize', TS_OK = ['90', '100', '112.5', '12
 const tsBtn = $('#textSizeBtn'), tsPanel = $('#textSizePanel');
 function applyTextSize(v) {
   document.documentElement.style.fontSize = v === '100' ? '' : v + '%';
-  tsPanel.querySelectorAll('input').forEach(i => { i.checked = i.value === v; });
+  tsPanel.querySelectorAll('input[name="textSize"]').forEach(i => { i.checked = i.value === v; });
 }
 function setTextSize(v) { applyTextSize(v); try { if (v === '100') localStorage.removeItem(TSKEY); else localStorage.setItem(TSKEY, v); } catch (e) { /* ignore */ } }
 function closeTS(back) { if (tsPanel.hidden) return; tsPanel.hidden = true; tsBtn.setAttribute('aria-expanded', 'false'); if (back) tsBtn.focus(); }
 { let v = '100'; try { const p = localStorage.getItem(TSKEY); if (TS_OK.includes(p)) v = p; } catch (e) { /* ignore */ } applyTextSize(v); }
-tsBtn.addEventListener('click', () => { const o = tsPanel.hidden; tsPanel.hidden = !o; tsBtn.setAttribute('aria-expanded', String(o)); if (o) { const c = tsPanel.querySelector('input:checked'); if (c) c.focus(); } });
-tsPanel.addEventListener('change', e => { if (e.target.name === 'textSize') setTextSize(e.target.value); });
+tsBtn.addEventListener('click', () => { const o = tsPanel.hidden; tsPanel.hidden = !o; tsBtn.setAttribute('aria-expanded', String(o)); if (o) { const c = tsPanel.querySelector('input[name="textSize"]:checked'); if (c) c.focus(); } });
+tsPanel.addEventListener('change', e => { if (e.target.name === 'textSize') setTextSize(e.target.value); if (e.target.name === 'panelTheme') setTheme(e.target.value); });
 document.addEventListener('click', e => { if (!tsPanel.hidden && !tsPanel.contains(e.target) && !tsBtn.contains(e.target)) closeTS(false); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !tsPanel.hidden) { e.preventDefault(); closeTS(true); } });
 window.addEventListener('hashchange', () => closeTS(false));
